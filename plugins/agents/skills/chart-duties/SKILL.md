@@ -5,11 +5,11 @@ description: Use when the recruit script prints chart-duties with routine IDs. I
 
 # chart-duties
 
-Instantiates the standard wake statechart per routine and model-checks it with TLC. Every wake runs orient → classify → act → verify → record, with stop, the budget cap and an early end as outer transitions, and budget and mandate held outside the context. `templates/wake/` (relative to this plugin's root) carries eight invariants every agent keeps; its README gives their meaning and the model's abstractions.
+Instantiates the standard wake statechart per routine and model-checks it with TLC. Every wake runs orient → classify → act → verify → record, with stop, the budget cap and an early end as outer transitions, and budget and mandate held outside the context. `assets/wake/` (relative to this skill) carries eight invariants every agent keeps; its README gives their meaning and the model's abstractions.
 
 For each routine `R<n>` the script listed:
 
-1. Copy `templates/wake/` to `.minime/<agent>/charts/R<n>/`, and save the output of `python3 "$NEXT" <agent> --upstream R<n>` now, before fitting: it pins the brief, role and routine you fit against.
+1. Copy `assets/wake/` to `.minime/<agent>/charts/R<n>/`, and save the output of `python3 "$NEXT" <agent> --upstream R<n>` now, before fitting: it pins the brief, role and routine you fit against.
 2. Fit it to the routine, smallest change first: input kinds the routine really gets, its cap, its outside actions. Add each extra rule from `brief.md` or `role.md` as an `INVARIANT` the human agrees to. Never redefine one of the eight or drop it from `gated.cfg` without the human's ruling, recorded in `chart.json` (F7).
 3. In that folder, check the gated config and keep the output:
 

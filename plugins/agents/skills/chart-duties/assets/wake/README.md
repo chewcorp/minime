@@ -23,7 +23,7 @@ The agent may take any enabled step. The environment picks the input kind (expli
 | `StopWins` | No tool call or outside action after a person says stop, even across a restart | D5 |
 | `EndsRecorded` | Every wake ends in a recorded state | A6, A7 |
 
-Codes are in `references/failure-catalogue.md`.
+Codes are in the recruit skill's `references/failure-catalogue.md`.
 
 ## What it leaves out
 

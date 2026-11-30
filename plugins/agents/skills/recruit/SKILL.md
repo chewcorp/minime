@@ -47,7 +47,7 @@ The stage supplies `goldfish-review`'s parameters: artifact, intent, question, b
 
 - The human owns the brief, authority limits, chart invariants and the `observe → act` mode switch. Ask; never decide them.
 - Size evidence to the cost of being wrong: classify each decision as a one-way or two-way door first (F1).
-- Failure codes (A1, D6, …) refer to `references/failure-catalogue.md`.
+- Failure codes (A1, D6, …) refer to [the failure catalogue](references/failure-catalogue.md).
 
 ## 5. Land
 
