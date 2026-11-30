@@ -38,10 +38,10 @@ Start the coder loop by asking for it by name, or run `/deliver` (`/coder:delive
 ### Clean up after a coder-only OpenCode upgrade
 
 Update skills installed with the skills CLI using `npx skills update --project`
-(or `npx skills update --global`). It only updates tracked skills; rerun
-`npx skills add chewcorp/minime` to pick up new or renamed skills such as
-`coder-goldfish-review`. For an `install.sh` install, rerun the installer with
-the same scope.
+(or `npx skills update --global`). It only updates tracked skills. To install
+the renamed coder skill, run `npx skills add chewcorp/minime --skill coder-goldfish-review`
+(add `--global` for a global install). For an `install.sh` install, rerun the
+installer with the same scope.
 
 If a coder-only upgrade from v0.2.3 or earlier left `goldfish-review` behind,
 remove it only if its `SKILL.md` calls `reviewer` (the old coder copy). Keep it if
