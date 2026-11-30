@@ -53,7 +53,7 @@ it calls `agent-review` (the recruitment copy).
 
 ## Layout
 
-- `.claude-plugin/marketplace.json` is the catalog read by Claude Code, Codex, Copilot CLI and Factory Droid. `.cursor-plugin/marketplace.json` (Cursor) and `.grok-plugin/marketplace.json` (Grok Build) carry the same entries; keep the three in step when adding a plugin.
+- `.claude-plugin/marketplace.json` is the catalog read by Claude Code, Codex, Copilot CLI and Factory Droid. `.cursor-plugin/marketplace.json` (Cursor), `.grok-plugin/marketplace.json` (Grok Build) and the `pi.skills` list in `package.json` carry the same plugins. `tests/catalogs.py` fails when they drift.
 - `package.json` lists each plugin's skills for pi.
 - `install.sh` copies plugin skills and agents into opencode, which has no marketplace.
 - `plugins/<plugin>/` is a vendored release. Don't edit it here; change the plugin repo, release, then vendor.
