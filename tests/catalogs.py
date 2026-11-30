@@ -122,25 +122,27 @@ def copy_errors(root, plugins):
             licence_text = licence.read_text()
         except OSError as exc:
             errors.append(f"plugins/{plugin}/LICENSE: {exc}")
-            licence_text = ""
-        if licence_text and not licence_text.startswith("MIT License\n"):
-            errors.append(f"plugins/{plugin}/LICENSE is not the MIT licence")
+        else:
+            if not licence_text.startswith("MIT License\n"):
+                errors.append(f"plugins/{plugin}/LICENSE is not the MIT licence")
         readme = base / "README.md"
         try:
             readme_text = readme.read_text()
         except OSError as exc:
             errors.append(f"plugins/{plugin}/README.md: {exc}")
-            readme_text = ""
-        if readme_text and not readme_text.startswith(f"# {plugin}\n"):
-            errors.append(f"plugins/{plugin}/README.md must start with '# {plugin}'")
+        else:
+            if not readme_text.startswith(f"# {plugin}\n"):
+                errors.append(f"plugins/{plugin}/README.md must start with '# {plugin}'")
     return errors
 
 
 def deliberate_mismatch(root):
     """Drop one pi skill from a copy of the catalogs and require that exact rejection."""
     live, live_errors = catalog_sets(root)
-    if live_errors or not live:
+    if live_errors:
         return "deliberate mismatch needs matching catalogs"
+    if not live:
+        return None
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         for catalog in CATALOGS:
@@ -176,6 +178,8 @@ def main():
         sys.exit("\n".join(errors))
     print(f"catalogs match: {fmt(plugins)}")
     mismatch = deliberate_mismatch(root)
+    if mismatch is None:
+        return
     if not mismatch.startswith("catalog mismatch:"):
         sys.exit(mismatch)
     print("deliberate mismatch rejected:")
