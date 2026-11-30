@@ -25,7 +25,7 @@ REVIEWED = ("brief", "role", "routines")
 PLACES = {"host", "script", "prompt"}
 GUARD_ID = re.compile(r"G[1-9][0-9]*")
 ROUTINE = re.compile(r"R[1-9][0-9]*")
-TEMPLATE = Path(__file__).resolve().parents[3] / "templates" / "wake"
+TEMPLATE = Path(__file__).resolve().parents[2] / "chart-duties" / "assets" / "wake"
 RULES = ("NoDuplicateEffect", "NoAckOnlyReply", "BoundedWake", "NoStaleCharterAct",
          "OneActorPerItem", "ObserveOnly", "StopWins", "EndsRecorded")
 UPSTREAM = {"brief": (), "role": ("brief.md",), "routines": ("brief.md", "role.md")}
