@@ -131,8 +131,8 @@ def copy_errors(root, plugins):
         except OSError as exc:
             errors.append(f"plugins/{plugin}/README.md: {exc}")
         else:
-            if not readme_text.startswith(f"# {plugin}\n"):
-                errors.append(f"plugins/{plugin}/README.md must start with '# {plugin}'")
+            if not readme_text.startswith(f"# minime-{plugin}\n"):
+                errors.append(f"plugins/{plugin}/README.md must start with '# minime-{plugin}'")
     return errors
 
 
