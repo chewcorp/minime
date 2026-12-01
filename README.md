@@ -8,6 +8,11 @@ minime is a family of agent plugins, published as one marketplace that works acr
 | [`coder`](plugins/coder/) | Staged delivery loop: clarify, chart, build, prove, converge, land-learn, routed by `deliver`, with planner, researcher, implementor, reviewer, approver and advisor subagents. Source: [chewcorp/minime-coder](https://github.com/chewcorp/minime-coder). |
 | [`agents`](plugins/agents/) | Recruit and onboard an agent like a new colleague: brief, role, routines, a TLC-checked chart for every wake, and a trial that shows each safeguard fires, routed by `recruit`, with a reviewer subagent. Source: [chewcorp/minime-agents](https://github.com/chewcorp/minime-agents). |
 
+## Requirements
+
+- `coder`'s `deliver` and `agents`' `recruit` need Git and Python 3.9+.
+- `agents`' `chart-duties` also needs Java and TLC 1.7.4. Set `TLA2TOOLS` to the path to `tla2tools.jar`; the skill passes `$TLA2TOOLS` to Java as the classpath.
+
 ## Install
 
 | Client | Install | Gets |
@@ -21,23 +26,30 @@ minime is a family of agent plugins, published as one marketplace that works acr
 | Devin | `devin plugins install chewcorp/minime#plugins/coder` | skills, agents (CLI and Desktop only) |
 | pi | `pi install git:github.com/chewcorp/minime` | skills |
 | opencode | `git clone https://github.com/chewcorp/minime && minime/install.sh` (`--project` for one repo; name plugins to install only some) | skills, agents |
+| skills CLI | `npx skills add chewcorp/minime` | skills only (from `coder` and `agents`); does not install `deliver`'s six subagents (planner, researcher, implementor, reviewer, approver and advisor) or `recruit`'s `agent-review` subagent |
 | Manual install | Copy the complete [coder skill directories](plugins/coder/skills/), preserving scripts and references. To run `deliver`, register the [coder agent definitions](plugins/coder/agents/) using the client's subagent setup. The client must support named subagents and be able to run Git and Python 3.9+. | skills, agents if configured |
 
 For `agents`, swap `coder` for `agents` in the plugin rows (for example `/plugin install agents@minime`, or `devin plugins install chewcorp/minime#plugins/agents`). pi and `install.sh` install every plugin.
 
-Installs are verified with Claude Code, Codex, Copilot CLI, pi and opencode. The other rows follow each client's documented plugin format and haven't been tried yet.
+Installs are verified with Claude Code, Codex, Copilot CLI, pi, opencode and the skills CLI (with Claude Code). The other rows follow each client's documented plugin format and haven't been tried yet.
 
 Start the coder loop by asking for it by name, or run `/deliver` (`/coder:deliver` in Claude Code). Start agents with `/recruit` (`/agents:recruit`).
 
 ### Clean up after a coder-only OpenCode upgrade
 
-If you upgraded a coder-only install from v0.2.3 or earlier, the old
-`skills/goldfish-review/` may still sit beside `skills/coder-goldfish-review/`.
-Check the old directory's `SKILL.md` in your install location. Remove that
-directory only if the skill calls `reviewer` (the old coder copy). If it calls
-`agent-review`, keep it: that copy belongs to recruitment. If you want both
-plugins, you can instead reinstall `agents` and `coder` in the same location
-to restore recruitment's copy and install coder under its new name.
+Update skills installed with the skills CLI using `npx skills update --project`
+(or `npx skills update --global`). It only updates tracked skills. To install
+the renamed coder skill, run `npx skills add chewcorp/minime --skill coder-goldfish-review`
+(add `--global` for a global install). For an `install.sh` install, rerun the
+installer with the same scope.
+
+If a coder-only upgrade from v0.2.3 or earlier left `goldfish-review` behind,
+remove it only if its `SKILL.md` calls `reviewer` (the old coder copy). Keep it if
+it calls `agent-review` (the recruitment copy).
+
+- Project skills CLI install: `npx skills remove goldfish-review --agent opencode`.
+- Global install: `npx skills remove goldfish-review --agent opencode --global`.
+- Legacy `install.sh --project` install: the CLI does not scan `.opencode/skills/`; remove the old coder directory there manually.
 
 ## Layout
 
