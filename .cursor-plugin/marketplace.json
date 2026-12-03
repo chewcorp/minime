@@ -12,6 +12,11 @@
       "name": "agents",
       "source": "./plugins/agents",
       "description": "Recruit and onboard an agent like a new colleague: brief, role, routines, a TLC-checked wake chart and a trial of every safeguard, routed by recruit."
+    },
+    {
+      "name": "server",
+      "source": "./plugins/server",
+      "description": "Turn a raw ask into a five-line rail card with take-order."
     }
   ]
 }
