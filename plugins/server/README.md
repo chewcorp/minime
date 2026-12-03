@@ -8,8 +8,8 @@ Development rules are in [AGENTS.md](AGENTS.md).
 
 | Path | Role |
 | --- | --- |
-| `.claude-plugin/plugin.json` | Manifest for Claude Code and the clients that read it. Name `server`, version `0.1.0`. |
-| `.cursor-plugin/plugin.json` | Cursor manifest. Same name, version, and description. |
+| `.claude-plugin/plugin.json` | Manifest for Claude Code and the clients that read it. Name `server`, version `0.1.1`. |
+| `.cursor-plugin/plugin.json` | Cursor manifest. Same name, version, and description; declares `./skills/`. |
 | `skills/take-order/SKILL.md` | The take-order procedure. |
 | `evals/cases/<id>/` | One offline habit oracle. |
 | `evals/cards/<id>/` | A card produced from a raw ask. |
