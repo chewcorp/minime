@@ -1,0 +1,8 @@
+{
+  "name": "server",
+  "version": "0.1.0",
+  "description": "Take-order skill for the minime server.",
+  "author": { "name": "Russell Heilling" },
+  "repository": "https://github.com/chewcorp/minime-server",
+  "keywords": ["take-order", "server"]
+}
