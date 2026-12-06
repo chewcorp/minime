@@ -7,6 +7,7 @@ minime is a family of agent plugins, published as one marketplace that works acr
 |---|---|
 | [`coder`](plugins/coder/) | Staged delivery loop: clarify, chart, build, prove, converge, land-learn, routed by `deliver`, with planner, researcher, implementor, reviewer, approver and advisor subagents. Source: [chewcorp/minime-coder](https://github.com/chewcorp/minime-coder). |
 | [`agents`](plugins/agents/) | Recruit and onboard an agent like a new colleague: brief, role, routines, a TLC-checked chart for every wake, and a trial that shows each safeguard fires, routed by `recruit`, with a reviewer subagent. Source: [chewcorp/minime-agents](https://github.com/chewcorp/minime-agents). |
+| [`server`](plugins/server/) | Turn a raw ask into a five-line rail card with `take-order`. Source: [chewcorp/minime-server](https://github.com/chewcorp/minime-server). |
 
 ## Requirements
 
@@ -26,10 +27,10 @@ minime is a family of agent plugins, published as one marketplace that works acr
 | Devin | `devin plugins install chewcorp/minime#plugins/coder` | skills, agents (CLI and Desktop only) |
 | pi | `pi install git:github.com/chewcorp/minime` | skills |
 | opencode | `git clone https://github.com/chewcorp/minime && minime/install.sh` (`--project` for one repo; name plugins to install only some) | skills, agents |
-| skills CLI | `npx skills add chewcorp/minime` | skills only (from `coder` and `agents`); does not install `deliver`'s six subagents (planner, researcher, implementor, reviewer, approver and advisor) or `recruit`'s `agent-review` subagent |
+| skills CLI | `npx skills add chewcorp/minime` | skills only; does not install `deliver`'s six subagents (planner, researcher, implementor, reviewer, approver and advisor) or `recruit`'s `agent-review` subagent |
 | Manual install | Copy the complete [coder skill directories](plugins/coder/skills/), preserving scripts and references. To run `deliver`, register the [coder agent definitions](plugins/coder/agents/) using the client's subagent setup. The client must support named subagents and be able to run Git and Python 3.9+. | skills, agents if configured |
 
-For `agents`, swap `coder` for `agents` in the plugin rows (for example `/plugin install agents@minime`, or `devin plugins install chewcorp/minime#plugins/agents`). pi and `install.sh` install every plugin.
+For `agents` or `server`, swap `coder` for the plugin name in the plugin rows (for example `/plugin install agents@minime`, or `devin plugins install chewcorp/minime#plugins/agents`). `server` ships only the `take-order` skill. pi and `install.sh` install every plugin.
 
 Installs are verified with Claude Code, Codex, Copilot CLI, pi, opencode and the skills CLI (with Claude Code). The other rows follow each client's documented plugin format and haven't been tried yet.
 

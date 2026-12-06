@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The four plugin catalogs must list the same plugins.
 
-Each vendored plugin's Cursor manifest declares its skills and agents
-directories, and the plugin folder carries a MIT licence and a README, so a
-copied plugin keeps both.
+Each vendored plugin's Cursor manifest declares its skills directory and, if
+shipped, its agents directory. The plugin folder carries a MIT licence and a
+README, so a copied plugin keeps both.
 """
 
 import json
@@ -110,13 +110,16 @@ def copy_errors(root, plugins):
         except (OSError, json.JSONDecodeError) as exc:
             errors.append(f"plugins/{plugin}/.cursor-plugin/plugin.json: {exc}")
             continue
-        if manifest.get("skills") != "./skills/" or manifest.get("agents") != "./agents/":
+        if manifest.get("skills") != "./skills/":
             errors.append(
-                f"plugins/{plugin}/.cursor-plugin/plugin.json must declare "
-                '"skills": "./skills/" and "agents": "./agents/"'
+                f'plugins/{plugin}/.cursor-plugin/plugin.json must declare "skills": "./skills/"'
             )
-        if not (base / "skills").is_dir() or not (base / "agents").is_dir():
-            errors.append(f"plugins/{plugin} is missing skills/ or agents/")
+        if not (base / "skills").is_dir():
+            errors.append(f"plugins/{plugin} is missing skills/")
+        if (base / "agents").is_dir() and manifest.get("agents") != "./agents/":
+            errors.append(
+                f'plugins/{plugin}/.cursor-plugin/plugin.json must declare "agents": "./agents/"'
+            )
         licence = base / "LICENSE"
         try:
             licence_text = licence.read_text()
@@ -134,6 +137,25 @@ def copy_errors(root, plugins):
             if not readme_text.startswith(f"# minime-{plugin}\n"):
                 errors.append(f"plugins/{plugin}/README.md must start with '# minime-{plugin}'")
     return errors
+
+
+def check_skills_only():
+    with tempfile.TemporaryDirectory() as tmp:
+        plugin = Path(tmp) / "plugins" / "fixture"
+        (plugin / "skills").mkdir(parents=True)
+        (plugin / ".cursor-plugin").mkdir()
+        (plugin / ".cursor-plugin" / "plugin.json").write_text('{"skills": "./skills/"}\n')
+        (plugin / "LICENSE").write_text("MIT License\n")
+        (plugin / "README.md").write_text("# minime-fixture\n")
+        errors = copy_errors(tmp, {"fixture"})
+        if errors:
+            sys.exit("skills-only fixture rejected:\n" + "\n".join(errors))
+        (plugin / "agents").mkdir()
+        errors = copy_errors(tmp, {"fixture"})
+        expected = 'plugins/fixture/.cursor-plugin/plugin.json must declare "agents": "./agents/"'
+        if errors != [expected]:
+            sys.exit(f"agents fixture reported the wrong failure: {errors!r}")
+    print("skills-only fixture accepted; missing agents declaration rejected")
 
 
 def deliberate_mismatch(root):
@@ -177,6 +199,7 @@ def main():
     if errors:
         sys.exit("\n".join(errors))
     print(f"catalogs match: {fmt(plugins)}")
+    check_skills_only()
     mismatch = deliberate_mismatch(root)
     if mismatch is None:
         return
