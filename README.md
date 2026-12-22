@@ -70,6 +70,6 @@ Commit the result with the tag in the message and open a PR.
 
 `coder` and `agents` are vendored automatically: their release workflows run `./vendor.sh` and open a marketplace PR. [`REVIEW.md`](REVIEW.md) tells Devin Review to skip vendored files and keep reviewing the marketplace's own files. The `.gitattributes` marker remains for review tools that honor it.
 
-The release workflows publish the exact tarball under the marketplace release tag `<plugin>-v<version>` before opening or updating the PR. **Verify vendored plugins** runs trusted code from `main` and compares the PR's committed payload with that public asset. It fails if the asset is missing or differs, and needs no additional secret. Maintainers can also run `./vendor.sh --verify <plugin>` locally with GitHub CLI authentication.
+The release workflows publish the exact tarball under the marketplace release tag `<plugin>-v<version>` before opening or updating the PR. **Verify vendored plugins** runs `vendor.sh` from the PR's base commit and compares the PR's committed payload with that public asset. The workflow file itself comes from the PR, so review any PR that edits it. It fails if the asset is missing or differs, and needs no additional secret. Maintainers can also run `./vendor.sh --verify <plugin>` locally with GitHub CLI authentication.
 
 To remove a plugin, delete its entire directory and remove its entries from the marketplace catalogs and `package.json`.
