@@ -1,7 +1,10 @@
 name: Verify vendored plugins
 
+# GitHub blocks pull_request_target in public repositories by default. This runs
+# the PR's own copy of this file, so review any PR that edits it. vendor.sh still
+# comes from the base commit.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited]
 
