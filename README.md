@@ -59,6 +59,10 @@ it calls `agent-review` (the recruitment copy).
 - `install.sh` copies plugin skills and agents into opencode, which has no marketplace.
 - `plugins/<plugin>/` is a vendored release. Don't edit it here; change the plugin repo, release, then vendor.
 
+## Checks
+
+Run both required checks with `bash scripts/check.sh`. It runs `python3 tests/catalogs.py` and `bash tests/vendor.sh`, reports both results even if the first fails, and installs anything those tests need. GitHub's `Test catalog parity` job runs `bash scripts/check.sh catalogs`; `Test vendor verifier` runs `bash scripts/check.sh vendor`.
+
 ## Vendoring a release
 
 ```bash
