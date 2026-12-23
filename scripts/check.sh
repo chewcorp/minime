@@ -13,7 +13,11 @@ usage() {
 
 install_missing() {
   local missing=() cmd
-  for cmd in python3 git tar; do
+  local needed=(python3)
+  if [ "$part" != catalogs ]; then
+    needed+=(git tar)
+  fi
+  for cmd in "${needed[@]}"; do
     command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
   done
   if [ "${#missing[@]}" -eq 0 ]; then
@@ -45,14 +49,22 @@ run_check() {
   return 1
 }
 
-install_missing || exit 1
-
 if [ "$#" -gt 1 ]; then
   usage
   exit 2
 fi
 
 part="${1:-all}"
+case "$part" in
+  catalogs|vendor|all) ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac
+
+install_missing || exit 1
+
 failed=0
 case "$part" in
   catalogs)
@@ -64,10 +76,6 @@ case "$part" in
   all)
     run_check catalogs python3 tests/catalogs.py || failed=1
     run_check vendor bash tests/vendor.sh || failed=1
-    ;;
-  *)
-    usage
-    exit 2
     ;;
 esac
 exit "$failed"
