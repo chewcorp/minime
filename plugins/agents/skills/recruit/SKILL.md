@@ -27,7 +27,7 @@ Resolve `NEXT` to this skill's `scripts/next.py` (Python 3.9+, Git). On every st
 | `trial` | `trial` |
 | `land` | §5 Land |
 
-`skill-librarian` is not a stage this script prints, and this loop does not require it: it has no with/without eval. It judges a proposal as skill, script, hook or nothing.
+`skill-librarian` is not a stage this script prints, and this loop does not require it. A bounded with/without eval on synthetic correction-promotion cases did not beat unaided judgement, so the skill stays optional. It judges a proposal as skill, script, hook or nothing.
 
 Every record is JSON naming the hash of what it vouches for; an edit after the record voids it. Malformed, stale or missing records count as not done.
 
