@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -288,10 +289,150 @@ def run(args, work):
             fingerprints, outcomes, tickets = scope(work)
             require(fingerprints == state["scope"] and outcomes == state["outcomes"]
                     and set(tickets) == set(state["tickets"]), "accepted scope changed; stop for a human ruling")
-            output = advance(args, work, state)
+            try:
+                output = advance(args, work, state)
+            except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError):
+                if args.command == "preflight":
+                    save(path, state)
+                raise
     if args.command not in {"next", "ready"}:
         save(path, state)
     return output
+
+
+def parse_hosted_only(value):
+    name, separator, reason = value.partition(":")
+    name, reason = name.strip(), reason.strip()
+    require(separator and name and reason, "hosted-only check needs an exact reason: NAME: reason")
+    return name, reason
+
+
+def has_active_shell_syntax(command):
+    quote = None
+    escaped = False
+    index = 0
+    operators = ("&&", "||", "|&", ">>", "<<", "|", ";", "&", ">", "<")
+    while index < len(command):
+        char = command[index]
+        if escaped:
+            escaped = False
+            index += 1
+            continue
+        if quote == "'":
+            if char == "'":
+                quote = None
+            index += 1
+            continue
+        if char == "\\" and quote != "'":
+            escaped = True
+            index += 1
+            continue
+        if quote == '"':
+            if char == '"':
+                quote = None
+            elif char == "`" or command.startswith("$(", index):
+                return True
+            index += 1
+            continue
+        if char in "'\"":
+            quote = char
+            index += 1
+            continue
+        if char == "`" or command.startswith("$(", index):
+            return True
+        if any(command.startswith(operator, index) for operator in operators):
+            return True
+        index += 1
+    return False
+
+
+def run_local_check(command):
+    require(not has_active_shell_syntax(command),
+            "local check must be one command without shell operators; pass each command with its own --check")
+    parts = shlex.split(command)
+    require(parts, "local check command is empty")
+    result = subprocess.run(parts, text=True, capture_output=True)
+    return result.returncode, (result.stdout + result.stderr).strip()
+
+
+def preflight_decision(record):
+    failed = [row for row in record["local"] if row["result"] != "pass"]
+    require(not failed, "local check failed: " + "; ".join(
+        f"{row['command']} (exit {row['exit']})" for row in failed))
+    pending = [row for row in record["hosted"] if row["result"] != "pass"]
+    if pending:
+        return "draft " + "; ".join(f"{row['name']}: {row['reason']}" for row in pending)
+    return "open"
+
+
+def run_preflight(args, work, state, tree, base_tree):
+    token = review_token(state)
+    head = git("rev-parse", "HEAD")
+    record = state.get("preflight")
+    current_record = (
+        isinstance(record, dict)
+        and record.get("tree") == tree
+        and record.get("base_tree") == base_tree
+        and record.get("scope") == token
+        and record.get("head") == head
+    )
+    if args.hosted_pass:
+        require(current_record, "missing current preflight; rerun local checks on this head")
+        failed = [row for row in record["local"] if row["result"] != "pass"]
+        require(not failed, "local check failed: " + "; ".join(
+            f"{row['command']} (exit {row['exit']})" for row in failed))
+        names = {row["name"] for row in record["hosted"]}
+        for name in args.hosted_pass:
+            require(name in names, f"unknown hosted-only check: {name}")
+        for row in record["hosted"]:
+            if row["name"] in args.hosted_pass:
+                row["result"] = "pass"
+        decision = preflight_decision(record)
+        write_preflight_report(work, record, decision)
+        return decision
+
+    require(args.check or args.hosted_only, "preflight needs a local --check or a --hosted-only check")
+    state.pop("preflight", None)
+    local = []
+    for command in args.check:
+        code, output = run_local_check(command)
+        local.append({
+            "command": command,
+            "exit": code,
+            "result": "pass" if code == 0 else "fail",
+            "output": output[:500],
+        })
+    hosted = []
+    seen = set()
+    for value in args.hosted_only:
+        name, reason = parse_hosted_only(value)
+        require(name not in seen, f"duplicate hosted-only check: {name}")
+        seen.add(name)
+        hosted.append({"name": name, "reason": reason, "result": "pending"})
+    record = {
+        "scope": token, "tree": tree, "base_tree": base_tree, "head": head,
+        "local": local, "hosted": hosted,
+    }
+    try:
+        require(clean_tree() == tree, "preflight check changed the worktree; rerun on a clean committed tree")
+        state["preflight"] = record
+        decision = preflight_decision(record)
+    except ValueError:
+        write_preflight_report(work, record, "blocked")
+        raise
+    write_preflight_report(work, record, decision)
+    return decision
+
+
+def write_preflight_report(work, record, decision):
+    lines = [f"decision: {decision}", f"tree: {record['tree']}"]
+    for row in record["local"]:
+        lines.append(f"local {row['result']}: {row['command']} (exit {row['exit']})")
+        if row.get("output"):
+            lines.append(row["output"])
+    for row in record["hosted"]:
+        lines.append(f"hosted {row['result']}: {row['name']}: {row['reason']}")
+    (work / "preflight.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def repair_label(state):
@@ -326,11 +467,13 @@ def advance(args, work, state):
         current(state, tree, diff_base_tree(args))
         if args.by == "human":
             state.update(phase="repair", evidence={}, requester="human")
+            state.pop("preflight", None)
         else:
             cap = os.environ.get("MINIME_BOT_REPAIR_CAP", "3")
             require(re.fullmatch(r"[0-9]+", cap), "MINIME_BOT_REPAIR_CAP must be a non-negative integer")
             require(state["rounds"] < int(cap), f"repair cap reached ({cap}); hand unresolved blocker to human")
             state.update(phase="repair", rounds=state["rounds"] + 1, evidence={}, requester="bot")
+            state.pop("preflight", None)
         state["reason"] = args.reason
         return repair_label(state)
     tree = clean_tree()
@@ -341,6 +484,7 @@ def advance(args, work, state):
             require(state["tree"] == tree, "content changed without repair admission; stop and triage")
         if state["phase"] != "review" or state.get("base_tree") != base_tree:
             state.update(phase="review", tree=tree, base_tree=base_tree, evidence={})
+            state.pop("preflight", None)
         output = f"review {review_token(state)} {tree}"
         return f"{output} {base_tree}" if args.base is not None else output
     if command == "next":
@@ -351,6 +495,9 @@ def advance(args, work, state):
             return "converge"
         return "land-learn"
     current(state, tree, base_tree)
+    if command == "preflight":
+        evidence_passes(state, work)
+        return run_preflight(args, work, state, tree, base_tree)
     if command == "record":
         require(args.base_tree is None or args.base_tree == base_tree,
                 "evidence diff base differs from current diff; rerun the check")
@@ -379,6 +526,14 @@ def main():
     commands.add_parser("init")
     for name in ("review", "ready", "next"):
         commands.add_parser(name).add_argument("--base", help="base ref; defaults to the repository's default branch")
+    preflight = commands.add_parser("preflight")
+    preflight.add_argument("--base", help="base ref; defaults to the repository's default branch")
+    preflight.add_argument("--check", action="append", default=[],
+                           help="local forge-equivalent command; repeat for each check")
+    preflight.add_argument("--hosted-only", action="append", default=[], dest="hosted_only",
+                           help="hosted-only check as NAME: exact reason it cannot run locally")
+    preflight.add_argument("--hosted-pass", action="append", default=[], dest="hosted_pass",
+                           help="hosted-only check that has now passed; promotes a draft")
     commands.add_parser("done").add_argument("ticket")
     fix = commands.add_parser("fix")
     fix.add_argument("--base", help="base ref; defaults to the repository's default branch")

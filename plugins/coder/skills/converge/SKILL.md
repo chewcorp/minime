@@ -38,6 +38,8 @@ Dispatch one fresh `approver` agent with the captured scope token and both trees
 
 **Triage before charging a round.** Dismiss unsupported findings with evidence;
 they leave the repair counter unchanged. Missing evidence requires checks, not a fix.
+Judge each finding against accepted intent before writing a regression test; see
+[finding triage](../coder-goldfish-review/references/triage.md).
 
 For each verified blocker, record the root cause, affected sibling paths, accepted scope, proposed remedy and supported behaviour that must remain valid. Decline incompatible requests with evidence and a compatible alternative where possible; do not silently change acceptance criteria. An acknowledged unmet guarantee stays open until repaired or explicitly changed by the human. Explanation and deferral are not repair.
 

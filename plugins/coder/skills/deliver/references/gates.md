@@ -105,6 +105,16 @@ trees and accepted scope are unchanged.
 `ready` means **local evidence ready**, printed as `merge-ready`; forge checks,
 review threads and conflicts still have to pass land-learn. It does not merge.
 
+After `ready`, land-learn runs local forge-equivalent preflight on the same
+head. Repeat `--check` for each lint or test that can run here. A failing
+local check exits nonzero and blocks opening. A required check that can run
+only on the hosted forge uses `--hosted-only 'NAME: exact reason'` and prints
+`draft NAME: exact reason`. After that hosted check passes on the same head
+commit, `--hosted-pass NAME` prints `open`. Each `--check` is one command,
+not a shell program. A failed local rerun is saved and keeps promotion
+blocked. Preflight is bound to the current scope, trees and head commit.
+See [preflight](../../land-learn/references/preflight.md).
+
 ## One repair path
 
 Dismiss unsupported findings with evidence first. A structural change or a
