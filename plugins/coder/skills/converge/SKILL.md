@@ -50,11 +50,13 @@ If the same cause returns after a repair, stop before admitting another repair. 
 Small bounded repairs proceed below, including a repeated cause only after that ruling. The coordinator never implements them itself.
 
 For a verified bounded repair, run `python3 "$GATE" <task> fix --base <base> 'blocker and remedy'`
-**before editing**. When a human reviewer requested the repair, add `--by human`.
-Approval to retry a bot finding keeps the bot command. A human admission leaves
-the bot counter unchanged. On nonzero, including when the gate's bot repair cap
-is reached, stop and hand off. Never reset the ledger. An interrupted active
-admission is idempotent. Landing and CI fixes use this same path.
+**before editing**. Add `--by human` for a human-requested repair or `--by check`
+for a verified failed check. Both leave the bot counter unchanged and can be
+admitted at the cap. Local review repairs and human-approved bot retries
+use the default bot command.
+On nonzero, stop and hand off, but if the bot cap was reached in a mixed batch,
+still admit verified failed-check (`--by check`) and human-requested (`--by human`) repairs.
+Never reset the ledger. An interrupted active admission is idempotent.
 
 ## 5. Fix rounds
 
