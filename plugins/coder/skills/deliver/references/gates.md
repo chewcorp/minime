@@ -128,20 +128,21 @@ including that approved repeat, **before editing**, run:
 ```sh
 python3 "$GATE" <task> fix --base "$BASE" 'verified blocker and bounded remedy'
 python3 "$GATE" <task> fix --base "$BASE" --by human 'a human reviewer asked, and the bounded remedy'
+python3 "$GATE" <task> fix --base "$BASE" --by check 'failed check and bounded remedy'
 ```
 
-The first command is the bot path, including CI, other bot findings during
-landing, and a human-approved retry of a bot finding. It increments `rounds`
-in `gate.json` up to the cap, which defaults to 3. Set `MINIME_BOT_REPAIR_CAP`
+The first command covers local review repairs, PR review-bot repairs, and
+human-approved bot retries. It increments `rounds` in `gate.json` up to the
+cap, which defaults to 3. Set `MINIME_BOT_REPAIR_CAP`
 in the environment that runs the gate to override it, for example
 `export MINIME_BOT_REPAIR_CAP=5`. Use a non-negative decimal integer.
 Zero blocks all new bot repairs. An invalid value rejects new bot repairs
 with an error. At or above the cap, hand unresolved bot findings to the human.
 
-The second command admits a repair a human reviewer requested even at the cap.
-It leaves `rounds` unchanged and records `requester` as `human`.
+Human-requested and verified failed-check repairs can be admitted even at the
+cap. Both leave `rounds` unchanged and record the repair source as `requester`.
 `--by` defaults to `bot`. The script records the coordinator's mark; it cannot
-check who commented. A retry while that repair is active is idempotent,
+verify the source. A retry while that repair is active is idempotent,
 whichever `--by` the retry uses.
 Do not call `done` midway through the admitted repair. After all repair work is
 committed, `done <ticket>` marks the repair complete; it requires a clean tree

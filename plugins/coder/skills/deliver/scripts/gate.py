@@ -79,7 +79,7 @@ def load(path):
     require(isinstance(state.get("evidence"), dict), "invalid evidence")
     require(state.get("tree") is None or re.fullmatch(r"[0-9a-f]{40,64}", state["tree"]), "invalid tree")
     if "requester" in state:
-        require(state["requester"] in {"bot", "human"}, "invalid requester")
+        require(state["requester"] in {"bot", "human", "check"}, "invalid requester")
     return state
 
 
@@ -438,6 +438,8 @@ def write_preflight_report(work, record, decision):
 def repair_label(state):
     if state.get("requester") == "human":
         return "human repair"
+    if state.get("requester") == "check":
+        return "failed-check repair"
     return f"repair round {state['rounds']}"
 
 
@@ -465,16 +467,13 @@ def advance(args, work, state):
         require(state["phase"] == "review", "review must start before repair admission")
         require(state["tree"] == tree, "content changed before repair admission; stop for human triage")
         current(state, tree, diff_base_tree(args))
-        if args.by == "human":
-            state.update(phase="repair", evidence={}, requester="human")
-            state.pop("preflight", None)
-        else:
+        if args.by == "bot":
             cap = os.environ.get("MINIME_BOT_REPAIR_CAP", "3")
             require(re.fullmatch(r"[0-9]+", cap), "MINIME_BOT_REPAIR_CAP must be a non-negative integer")
             require(state["rounds"] < int(cap), f"repair cap reached ({cap}); hand unresolved blocker to human")
-            state.update(phase="repair", rounds=state["rounds"] + 1, evidence={}, requester="bot")
-            state.pop("preflight", None)
-        state["reason"] = args.reason
+            state["rounds"] += 1
+        state.update(phase="repair", evidence={}, requester=args.by, reason=args.reason)
+        state.pop("preflight", None)
         return repair_label(state)
     tree = clean_tree()
     base_tree = diff_base_tree(args)
@@ -538,7 +537,7 @@ def main():
     fix = commands.add_parser("fix")
     fix.add_argument("--base", help="base ref; defaults to the repository's default branch")
     fix.add_argument("reason")
-    fix.add_argument("--by", choices=("bot", "human"), default="bot")
+    fix.add_argument("--by", choices=("bot", "human", "check"), default="bot")
     commands.add_parser("scope").add_argument("--ruling", required=True)
     record = commands.add_parser("record")
     record.add_argument("kind", choices=("review", "independent", "approval"))
