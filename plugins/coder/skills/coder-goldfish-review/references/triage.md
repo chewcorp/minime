@@ -5,7 +5,10 @@ Use when a finding is disputed or concerns a response to an earlier review.
 Check the premise against the current artifact and accepted intent. A stale
 description, unsupported severity or reviewer consensus does not establish a
 defect. Keep blocking status only when reproduction or source evidence shows
-that the caller's blocking rule applies.
+that the caller's blocking rule applies. Judge relevance before writing a
+regression test: a finding that breaks the accepted contract is real and
+merits a test that fails on the defect; a speculative finding unrelated to
+that intent is declined and does not get a test.
 
 Assess the remedy separately. A valid defect can require a different repair
 from the one suggested. Challenge requests that expand the solution or break
